@@ -411,123 +411,178 @@ const sfx = {
 };
 
 /* ---------------- SVG: どうぶつ ---------------- */
-function faceParts(cheek){
+/* SDちびキャラ共通パーツ: 2〜2.5頭身 / 頭は全体の約半分 / 目は顔の下半分に大きく
+   ハイライト2つ / ほっぺは常時ピンク+斜めハイライト線 / 太めの茶系アウトライン */
+function sdEyes(y){
+  const ey = y||49;
+  const eye = cx => `
+    <ellipse cx="${cx}" cy="${ey}" rx="4.8" ry="6.4" fill="#4A3220"/>
+    <ellipse cx="${cx}" cy="${ey+3.2}" rx="3.2" ry="2.7" fill="#9A6A44" opacity=".5"/>
+    <circle cx="${cx-1.7}" cy="${ey-2.3}" r="1.9" fill="#fff"/>
+    <circle cx="${cx+1.8}" cy="${ey+2.4}" r=".95" fill="#fff"/>`;
+  return eye(38.5) + eye(61.5) + `
+    <path d="M33.5 ${ey-9.5} Q38.5 ${ey-12} 43.5 ${ey-9.5}" stroke="#A97B54" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".65"/>
+    <path d="M56.5 ${ey-9.5} Q61.5 ${ey-12} 66.5 ${ey-9.5}" stroke="#A97B54" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".65"/>`;
+}
+function sdCheeks(cheek, y){
+  const cy = y||57, c = cheek||"#FFB3CD";
+  const one = cx => `
+    <ellipse cx="${cx}" cy="${cy}" rx="6.6" ry="4.2" fill="${c}" opacity=".85"/>
+    <path d="M${cx-2.6} ${cy-1.6} l3.2 2.1 M${cx+0.6} ${cy-2.2} l3 2" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>`;
+  return one(27.5) + one(72.5);
+}
+function sdMouth(kind, y){
+  const my = y||59;
+  if(kind==="open") return `<ellipse cx="50" cy="${my}" rx="3" ry="3.8" fill="#B5546A"/><path d="M47.6 ${my+1.6} a2.6 2 0 0 0 4.8 0Z" fill="#FF9DBE"/>`;
+  if(kind==="smile") return `<path d="M45.5 ${my-1.5} Q50 ${my+2.8} 54.5 ${my-1.5}" stroke="#8A5A3B" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<path d="M44.8 ${my-1} Q47.4 ${my+2} 50 ${my-0.6} Q52.6 ${my+2} 55.2 ${my-1}" stroke="#8A5A3B" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+}
+function sdFace(o){
+  o = o||{};
+  return sdEyes(o.eyeY) + sdCheeks(o.cheek, o.cheekY) + (o.mouthHtml!=null ? o.mouthHtml : sdMouth(o.mouth, o.mouthY));
+}
+/* 小さなぷっくり体: 首なしで頭に直付け、ミトンの手と丸い足、足元に柔らかい影 */
+function sdBody(o){
+  const arm = o.arm||o.body, foot = o.foot||o.body;
   return `
-    <circle cx="38" cy="58" r="5.2" fill="#fff"/><circle cx="62" cy="58" r="5.2" fill="#fff"/>
-    <circle cx="38" cy="57" r="4.6" fill="#4A3220"/><circle cx="62" cy="57" r="4.6" fill="#4A3220"/>
-    <circle cx="39.8" cy="55" r="1.7" fill="#fff"/><circle cx="63.8" cy="55" r="1.7" fill="#fff"/>
-    <circle cx="36.6" cy="59.4" r=".8" fill="#fff"/><circle cx="60.6" cy="59.4" r=".8" fill="#fff"/>
-    <ellipse cx="26" cy="66" rx="7" ry="4.4" fill="${cheek||'#FFB3CD'}" opacity=".85"/>
-    <ellipse cx="74" cy="66" rx="7" ry="4.4" fill="${cheek||'#FFB3CD'}" opacity=".85"/>`;
+    <ellipse cx="50" cy="96.8" rx="21" ry="3.3" fill="rgba(107,74,47,.14)"/>
+    <ellipse cx="50" cy="81" rx="17.5" ry="14.5" fill="${o.body}" stroke="${o.line}" stroke-width="2.6"/>
+    ${o.belly? `<ellipse cx="50" cy="84.5" rx="10.5" ry="8.8" fill="${o.belly}"/>`:""}
+    <ellipse cx="31" cy="78" rx="4.8" ry="7.2" fill="${arm}" stroke="${o.line}" stroke-width="2.2" transform="rotate(16 31 78)"/>
+    <ellipse cx="69" cy="78" rx="4.8" ry="7.2" fill="${arm}" stroke="${o.line}" stroke-width="2.2" transform="rotate(-16 69 78)"/>
+    <ellipse cx="39.5" cy="94.3" rx="6.2" ry="3.7" fill="${foot}" stroke="${o.line}" stroke-width="2.2"/>
+    <ellipse cx="60.5" cy="94.3" rx="6.2" ry="3.7" fill="${foot}" stroke="${o.line}" stroke-width="2.2"/>`;
+}
+/* 大きな頭: 頭頂にぷっくりツヤ */
+function sdHead(fill, line){
+  return `
+    <circle cx="50" cy="41" r="27" fill="${fill}" stroke="${line}" stroke-width="2.8"/>
+    <ellipse cx="39" cy="23.5" rx="12.5" ry="6.8" fill="#fff" opacity=".45" transform="rotate(-13 39 23.5)"/>`;
 }
 function animalSVG(kind, size){
   const s = size||100;
   let inner = "";
   if(kind==="usagi"){
     inner = `
-      <ellipse cx="36" cy="20" rx="8" ry="19" fill="#FFF" stroke="#F3C6DA" stroke-width="2" transform="rotate(-8 36 20)"/>
-      <ellipse cx="64" cy="20" rx="8" ry="19" fill="#FFF" stroke="#F3C6DA" stroke-width="2" transform="rotate(8 64 20)"/>
-      <ellipse cx="36" cy="22" rx="4" ry="12" fill="#FFC9DD" transform="rotate(-8 36 22)"/>
-      <ellipse cx="64" cy="22" rx="4" ry="12" fill="#FFC9DD" transform="rotate(8 64 22)"/>
-      <circle cx="50" cy="62" r="30" fill="#FFF" stroke="#F3C6DA" stroke-width="2"/>
-      ${faceParts()}
-      <path d="M46 66 Q50 63 54 66 Q50 71 46 66Z" fill="#FF8FB5"/>
-      <path d="M50 69 Q50 73 46 74 M50 69 Q50 73 54 74" stroke="#C97B97" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      <ellipse cx="36" cy="13" rx="7.5" ry="14" fill="#FFF" stroke="#D89AB4" stroke-width="2.6" transform="rotate(-9 36 13)"/>
+      <ellipse cx="64" cy="13" rx="7.5" ry="14" fill="#FFF" stroke="#D89AB4" stroke-width="2.6" transform="rotate(9 64 13)"/>
+      <ellipse cx="36" cy="15" rx="3.6" ry="8.6" fill="#FFC9DD" transform="rotate(-9 36 15)"/>
+      <ellipse cx="64" cy="15" rx="3.6" ry="8.6" fill="#FFC9DD" transform="rotate(9 64 15)"/>
+      ${sdBody({body:"#FFF", line:"#D89AB4", belly:"#FFE9F2"})}
+      ${sdHead("#FFF","#D89AB4")}
+      ${sdFace({})}
+      <path d="M47.2 53.4 Q50 51.9 52.8 53.4 Q50 56.6 47.2 53.4Z" fill="#FF8FB5"/>`;
   } else if(kind==="kuma"){
     inner = `
-      <circle cx="26" cy="38" r="11" fill="#C68B59"/><circle cx="26" cy="38" r="5.5" fill="#EBBE92"/>
-      <circle cx="74" cy="38" r="11" fill="#C68B59"/><circle cx="74" cy="38" r="5.5" fill="#EBBE92"/>
-      <circle cx="50" cy="62" r="30" fill="#D29A68"/>
-      <ellipse cx="50" cy="70" rx="13" ry="10" fill="#F6DCBB"/>
-      ${faceParts("#F0A868")}
-      <ellipse cx="50" cy="66" rx="4.6" ry="3.4" fill="#7A4A26"/>
-      <path d="M50 69 L50 72 M50 72 Q44 77 41 73 M50 72 Q56 77 59 73" stroke="#7A4A26" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+      <circle cx="25" cy="19" r="10.5" fill="#C68B59" stroke="#8A5A30" stroke-width="2.6"/><circle cx="25" cy="19" r="5.2" fill="#EBBE92"/>
+      <circle cx="75" cy="19" r="10.5" fill="#C68B59" stroke="#8A5A30" stroke-width="2.6"/><circle cx="75" cy="19" r="5.2" fill="#EBBE92"/>
+      ${sdBody({body:"#D29A68", line:"#8A5A30", belly:"#F6DCBB"})}
+      ${sdHead("#D29A68","#8A5A30")}
+      ${sdFace({cheek:"#F0A868", eyeY:45, mouthHtml:""})}
+      <ellipse cx="50" cy="58.5" rx="11" ry="7.5" fill="#F6DCBB"/>
+      <ellipse cx="50" cy="55.8" rx="4.2" ry="3.1" fill="#7A4A26"/>
+      <path d="M50 58.8 L50 61.2 M50 61.2 Q45.5 64.6 42.8 61.4 M50 61.2 Q54.5 64.6 57.2 61.4" stroke="#7A4A26" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
   } else if(kind==="hiyoko"){
     inner = `
-      <path d="M50 26 Q46 16 40 14 Q50 12 52 20 Q58 12 62 15 Q56 20 55 27Z" fill="#FFC94D"/>
-      <circle cx="50" cy="62" r="30" fill="#FFE680"/>
-      ${faceParts("#FFB27A")}
-      <path d="M42 66 L58 66 L50 74Z" fill="#FF9F43" stroke="#E8832A" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M50 74 L50 77" stroke="#E8832A" stroke-width="1.6" stroke-linecap="round"/>`;
+      ${sdBody({body:"#FFE680", line:"#C08A1E", belly:"#FFF3B0", arm:"#FFD94D"})}
+      ${sdHead("#FFE680","#C08A1E")}
+      <path d="M50 13 Q47 4 40 3 Q48 0 51 7 Q55 -1 61 2 Q55 6 54 13Z" fill="#FFC94D" stroke="#C08A1E" stroke-width="1.8" stroke-linejoin="round"/>
+      ${sdFace({cheek:"#FFB27A", eyeY:46, mouthHtml:""})}
+      <path d="M42.5 53.5 L57.5 53.5 L50 61.5Z" fill="#FF9F43" stroke="#D97A1E" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M46 57.5 h8" stroke="#D97A1E" stroke-width="1.4" stroke-linecap="round"/>`;
   } else if(kind==="risu"){
     inner = `
-      <path d="M76 84 Q96 70 90 46 Q86 30 72 30 Q84 44 74 58 Q66 70 76 84Z" fill="#E8A05C"/>
-      <path d="M24 40 L30 24 L40 36Z" fill="#D98E4A"/><path d="M76 40 L70 24 L60 36Z" fill="#D98E4A"/>
-      <circle cx="50" cy="62" r="30" fill="#EFB27A"/>
-      <ellipse cx="50" cy="76" rx="12" ry="9" fill="#FBE3C2"/>
-      ${faceParts("#F5A97F")}
-      <path d="M46 68 Q50 71 54 68" stroke="#A5622D" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <rect x="46.5" y="69" width="7" height="6" rx="1.5" fill="#fff" stroke="#D9B48F"/>`;
+      <path d="M74 94 Q97 84 94 56 Q92 34 74 30 Q86 46 78 62 Q70 78 74 94Z" fill="#E8A05C" stroke="#A5622D" stroke-width="2.6" stroke-linejoin="round"/>
+      ${sdBody({body:"#EFB27A", line:"#A5622D", belly:"#FBE3C2"})}
+      <path d="M27 20 L24 6 L38 13Z" fill="#D98E4A" stroke="#A5622D" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M73 20 L76 6 L62 13Z" fill="#D98E4A" stroke="#A5622D" stroke-width="2.2" stroke-linejoin="round"/>
+      ${sdHead("#EFB27A","#A5622D")}
+      ${sdFace({cheek:"#F5A97F"})}
+      <rect x="46.8" y="61.2" width="6.4" height="5.2" rx="1.6" fill="#fff" stroke="#D9B48F" stroke-width="1.2"/>`;
   } else if(kind==="pengin"){
     inner = `
-      <circle cx="50" cy="60" r="32" fill="#5B7A99"/>
-      <ellipse cx="50" cy="70" rx="20" ry="19" fill="#FFF"/>
-      ${faceParts("#FFB3CD")}
-      <path d="M43 65 L57 65 L50 72Z" fill="#FFB340" stroke="#E89A26" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M38 34 Q50 24 62 34" stroke="#FF8FB5" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <circle cx="50" cy="27" r="4.5" fill="#FF8FB5"/>`;
+      ${sdBody({body:"#5B7A99", line:"#33506B", belly:"#FFF", arm:"#4A6884", foot:"#FFB340"})}
+      ${sdHead("#5B7A99","#33506B")}
+      <ellipse cx="50" cy="45" rx="19.5" ry="18.5" fill="#FFF"/>
+      <path d="M31 30 Q50 19 69 30" stroke="#FF8FB5" stroke-width="4.6" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="21.5" r="4.6" fill="#FF8FB5" stroke="#E87CA5" stroke-width="1.6"/>
+      ${sdFace({eyeY:44, mouthHtml:""})}
+      <path d="M43.5 52.5 L56.5 52.5 L50 59.5Z" fill="#FFB340" stroke="#D98E1E" stroke-width="1.6" stroke-linejoin="round"/>`;
   } else if(kind==="panda"){
     inner = `
-      <circle cx="25" cy="38" r="12" fill="#4A4A55"/><circle cx="75" cy="38" r="12" fill="#4A4A55"/>
-      <circle cx="50" cy="62" r="31" fill="#FFF" stroke="#E3E0EA" stroke-width="2"/>
-      <ellipse cx="37" cy="57" rx="6.4" ry="8" fill="#4A4A55" transform="rotate(-18 37 57)"/>
-      <ellipse cx="63" cy="57" rx="6.4" ry="8" fill="#4A4A55" transform="rotate(18 63 57)"/>
-      <circle cx="38" cy="56" r="3.4" fill="#fff"/><circle cx="62" cy="56" r="3.4" fill="#fff"/>
-      <circle cx="39.4" cy="54.6" r="1.4" fill="#fff"/><circle cx="63.4" cy="54.6" r="1.4" fill="#fff"/>
-      <ellipse cx="25" cy="68" rx="6.6" ry="4.2" fill="#FFB3CD" opacity=".85"/><ellipse cx="75" cy="68" rx="6.6" ry="4.2" fill="#FFB3CD" opacity=".85"/>
-      <ellipse cx="50" cy="66" rx="3.6" ry="2.6" fill="#4A4A55"/>
-      <path d="M50 68.5 Q50 72 45 73 M50 68.5 Q50 72 55 73" stroke="#4A4A55" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      <circle cx="24" cy="19" r="10.5" fill="#4A4A55"/>
+      <circle cx="76" cy="19" r="10.5" fill="#4A4A55"/>
+      ${sdBody({body:"#FFF", line:"#8B8794", belly:"#F4F2F7", arm:"#4A4A55", foot:"#4A4A55"})}
+      ${sdHead("#FFF","#8B8794")}
+      <ellipse cx="37.5" cy="47" rx="6.2" ry="8.6" fill="#4A4A55" transform="rotate(-14 37.5 47)"/>
+      <ellipse cx="62.5" cy="47" rx="6.2" ry="8.6" fill="#4A4A55" transform="rotate(14 62.5 47)"/>
+      <ellipse cx="38.2" cy="47.5" rx="3.1" ry="4.2" fill="#fff"/>
+      <ellipse cx="61.8" cy="47.5" rx="3.1" ry="4.2" fill="#fff"/>
+      <circle cx="38.2" cy="48" r="2.1" fill="#33333C"/><circle cx="61.8" cy="48" r="2.1" fill="#33333C"/>
+      <circle cx="37.4" cy="46.6" r=".95" fill="#fff"/><circle cx="61" cy="46.6" r=".95" fill="#fff"/>
+      ${sdCheeks("#FFB3CD", 58)}
+      <ellipse cx="50" cy="55" rx="3.4" ry="2.5" fill="#4A4A55"/>
+      <path d="M50 57.5 Q50 60.5 45.8 61.2 M50 57.5 Q50 60.5 54.2 61.2" stroke="#4A4A55" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
   } else if(kind==="supi"){
     inner = `
-      <circle cx="50" cy="60" r="31" fill="#DCE9FF"/>
-      <circle cx="50" cy="60" r="31" fill="url(#supiGrad)"/>
-      <path d="M24 44 Q30 22 52 20 L74 34 Q78 44 74 50 L26 50 Q22 48 24 44Z" fill="#B18CFF"/>
-      <path d="M52 20 Q50 10 60 8 Q68 10 64 18 Q58 24 52 20Z" fill="#DCC8FF"/>
-      <circle cx="63" cy="12" r="5" fill="#FFE680" stroke="#FFC94D" stroke-width="1.5"/>
-      <path d="M34 58 Q38 55 42 58 M58 58 Q62 55 66 58" stroke="#7A6AA0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <ellipse cx="50" cy="68" rx="4" ry="5.5" fill="#8A76B8"/>
-      <ellipse cx="28" cy="66" rx="6.6" ry="4" fill="#FFC9DD" opacity=".9"/><ellipse cx="72" cy="66" rx="6.6" ry="4" fill="#FFC9DD" opacity=".9"/>
-      <path d="M70 78 l2.2 4.6 5 .7 -3.6 3.5 .9 5 -4.5-2.4 -4.5 2.4 .9-5 -3.6-3.5 5-.7Z" fill="#FFE680" stroke="#FFC94D" stroke-width="1"/>
-      <defs><radialGradient id="supiGrad" cx="38%" cy="30%"><stop offset="0%" stop-color="#fff" stop-opacity=".8"/><stop offset="70%" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+      ${sdBody({body:"#C9D8FF", line:"#8A76B8", belly:"#EFF4FF"})}
+      ${sdHead("#E4EDFF","#8A76B8")}
+      <path d="M24 41 Q25 14 51 13 Q76 14 76 41 Q64 33 50 39 Q36 33 24 41Z" fill="#B18CFF" stroke="#7A5FC0" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M51 13 Q58 2 68 6 Q76 10 70 18 Q60 16 51 13Z" fill="#DCC8FF" stroke="#7A5FC0" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="69" cy="8" r="5" fill="#FFE680" stroke="#E8A90C" stroke-width="1.8"/>
+      <path d="M33 50 Q38.5 54 44 50 M56 50 Q61.5 54 67 50" stroke="#6A5A94" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      ${sdCheeks("#FFC9DD", 58)}
+      <ellipse cx="50" cy="60" rx="3" ry="3.9" fill="#9A7BC9"/>
+      <path d="M47.8 62 a2.4 1.9 0 0 0 4.4 0Z" fill="#FFB3CD"/>
+      <text x="81" y="32" font-size="11" font-weight="800" fill="#B18CFF">z</text>
+      <text x="88" y="21" font-size="8.5" font-weight="800" fill="#C9A7FF">z</text>
+      <path d="M63 74.5 l1.8 3.8 4.2.6 -3 3 .7 4.1 -3.7-2 -3.7 2 .7-4.1 -3-3 4.2-.6Z" fill="#FFE680" stroke="#E8A90C" stroke-width="1"/>`;
   } else if(kind==="neko"){
     inner = `
-      <path d="M26 44 L22 24 L40 34Z" fill="#FFF5EC" stroke="#EBD9C8" stroke-width="1.6"/>
-      <path d="M74 44 L78 24 L60 34Z" fill="#FFF5EC" stroke="#EBD9C8" stroke-width="1.6"/>
-      <path d="M27 40 L25 29 L36 35Z" fill="#FFC9DD"/><path d="M73 40 L75 29 L64 35Z" fill="#FFC9DD"/>
-      <path d="M34 26 L40 14 L47 23 L53 12 L60 23 L66 14 L70 27 Q52 20 34 26Z" fill="#FFD94D" stroke="#E8A90C" stroke-width="1.6" stroke-linejoin="round"/>
-      <circle cx="52" cy="17" r="2.6" fill="#FF8FB5"/>
-      <circle cx="50" cy="62" r="30" fill="#FFF5EC" stroke="#EBD9C8" stroke-width="1.6"/>
-      ${faceParts()}
-      <path d="M47 66 L53 66 L50 69.5Z" fill="#FF8FB5"/>
-      <path d="M50 69.5 Q50 73 45 73.5 M50 69.5 Q50 73 55 73.5" stroke="#C97B97" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <path d="M14 60 h14 M15 68 l13-2 M86 60 H72 M85 68 L72 66" stroke="#D9C4B2" stroke-width="1.6" stroke-linecap="round"/>
-      <circle cx="70" cy="82" r="6" fill="#FF7FA8"/><path d="M70 76 v-4 M66 78 l4-4 4 4" stroke="#FF7FA8" stroke-width="2" fill="none"/>`;
+      <path d="M25 22 L21 5 L41 14Z" fill="#F2B880" stroke="#B5763C" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M75 22 L79 5 L59 14Z" fill="#F2B880" stroke="#B5763C" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M26 18 L24 10 L36 15Z" fill="#FFC9DD"/><path d="M74 18 L76 10 L64 15Z" fill="#FFC9DD"/>
+      ${sdBody({body:"#FFDDB4", line:"#B5763C", belly:"#FFF3E0"})}
+      ${sdHead("#FFDDB4","#B5763C")}
+      <path d="M41 21 v5 M50 20 v5.5 M59 21 v5" stroke="#E89A4C" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M36 13 L39 3 L46 9 L50 1 L54 9 L61 3 L64 13 Q50 8 36 13Z" fill="#FFD94D" stroke="#E8A90C" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="50" cy="8.5" r="2.2" fill="#FF8FB5"/>
+      ${sdFace({eyeY:46, mouthHtml:""})}
+      <path d="M47.4 53.4 L52.6 53.4 L50 56.4Z" fill="#FF8FB5"/>
+      <path d="M50 56.4 Q50 59.4 45.8 60 M50 56.4 Q50 59.4 54.2 60" stroke="#B5763C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M13 52 h13 M14 59 l12-1.5 M87 52 H74 M86 59 L74 57.5" stroke="#C9A582" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M36 63 Q50 71 64 63" stroke="#FF7FA8" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="70.5" r="4.6" fill="#FFD94D" stroke="#E8A90C" stroke-width="1.6"/>
+      <circle cx="50" cy="69.3" r="1.1" fill="#B5763C"/>`;
   } else if(kind==="kurage"){
     inner = `
+      <ellipse cx="50" cy="95" rx="24" ry="3.4" fill="rgba(107,74,47,.12)"/>
+      <path d="M33 56 q-3.5 12 .5 22 M45 58 q-2.5 11 .5 20 M57 58 q2.5 11 -.5 20 M68 56 q3.5 11 0 20" stroke="#B18CFF" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>
       <defs><linearGradient id="kurageGrad" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stop-color="#BDEFFF"/><stop offset="45%" stop-color="#E3CCFF"/><stop offset="100%" stop-color="#FFC9E8"/>
       </linearGradient></defs>
-      <path d="M22 58 Q22 26 50 24 Q78 26 78 58 Q70 50 64 58 Q58 50 50 58 Q42 50 36 58 Q30 50 22 58Z" fill="url(#kurageGrad)" opacity=".92"/>
-      <ellipse cx="38" cy="38" rx="9" ry="5.5" fill="#fff" opacity=".55" transform="rotate(-18 38 38)"/>
-      <path d="M34 60 q-3 10 1 16 M46 61 q-2 9 1 15 M58 61 q2 9 -1 15 M68 59 q3 9 0 15" stroke="#B18CFF" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
-      <circle cx="40" cy="47" r="3.6" fill="#5A4A7A"/><circle cx="60" cy="47" r="3.6" fill="#5A4A7A"/>
-      <circle cx="41.2" cy="45.8" r="1.3" fill="#fff"/><circle cx="61.2" cy="45.8" r="1.3" fill="#fff"/>
-      <path d="M45 53 Q50 57 55 53" stroke="#5A4A7A" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <ellipse cx="31" cy="52" rx="5" ry="3" fill="#FF9DBE" opacity=".8"/><ellipse cx="69" cy="52" rx="5" ry="3" fill="#FF9DBE" opacity=".8"/>
-      <circle cx="72" cy="30" r="3.4" fill="#fff" opacity=".6"/><circle cx="80" cy="40" r="2.4" fill="#fff" opacity=".5"/>
-      <path d="M82 22 l1.4 3 3 .4 -2.2 2.1 .5 3 -2.7-1.4 -2.7 1.4 .5-3 -2.2-2.1 3-.4Z" fill="#FFE680"/>`;
-  } else if(kind==="boss"){ /* 工場長: くま */
+      <path d="M20 54 Q20 20 50 18 Q80 20 80 54 Q73 46 66 54 Q59 46 50 54 Q41 46 34 54 Q27 46 20 54Z" fill="url(#kurageGrad)" stroke="#9A7FD4" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="37" cy="30" rx="10" ry="5.6" fill="#fff" opacity=".55" transform="rotate(-16 37 30)"/>
+      ${sdEyes(41)}
+      ${sdCheeks("#FF9DBE", 47)}
+      ${sdMouth("smile", 49)}
+      <circle cx="74" cy="26" r="3.2" fill="#fff" opacity=".65"/><circle cx="82" cy="36" r="2.2" fill="#fff" opacity=".55"/>
+      <path d="M84 11 l1.5 3.2 3.5.5 -2.5 2.4.6 3.5 -3.1-1.7 -3.1 1.7.6-3.5 -2.5-2.4 3.5-.5Z" fill="#FFE680" stroke="#E8A90C" stroke-width=".8"/>`;
+  } else if(kind==="boss"){ /* 工場長: くま + シェフ帽 + エプロン */
     inner = `
-      <circle cx="26" cy="38" r="11" fill="#C68B59"/><circle cx="26" cy="38" r="5.5" fill="#EBBE92"/>
-      <circle cx="74" cy="38" r="11" fill="#C68B59"/><circle cx="74" cy="38" r="5.5" fill="#EBBE92"/>
-      <circle cx="50" cy="62" r="30" fill="#D29A68"/>
-      <path d="M28 44 Q50 30 72 44 L72 38 Q50 24 28 38Z" fill="#FFF"/>
-      <rect x="30" y="30" width="40" height="7" rx="3.5" fill="#FFF" stroke="#E8D8C8"/>
-      <ellipse cx="50" cy="27" rx="7" ry="5" fill="#FFF" stroke="#E8D8C8"/>
-      <ellipse cx="50" cy="70" rx="13" ry="10" fill="#F6DCBB"/>
-      ${faceParts("#F0A868")}
-      <ellipse cx="50" cy="66" rx="4.6" ry="3.4" fill="#7A4A26"/>
-      <path d="M50 69 L50 72 M50 72 Q44 77 41 73 M50 72 Q56 77 59 73" stroke="#7A4A26" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+      <circle cx="25" cy="19" r="10.5" fill="#C68B59" stroke="#8A5A30" stroke-width="2.6"/><circle cx="25" cy="19" r="5.2" fill="#EBBE92"/>
+      <circle cx="75" cy="19" r="10.5" fill="#C68B59" stroke="#8A5A30" stroke-width="2.6"/><circle cx="75" cy="19" r="5.2" fill="#EBBE92"/>
+      ${sdBody({body:"#D29A68", line:"#8A5A30", belly:"#F6DCBB"})}
+      <path d="M41.5 71 h17 l1.8 15 a10.5 7.5 0 0 1 -20.6 0Z" fill="#FFF" stroke="#E0D2C2" stroke-width="1.8"/>
+      ${sdHead("#D29A68","#8A5A30")}
+      <circle cx="37" cy="13" r="7.5" fill="#FFF" stroke="#D8CFC4" stroke-width="2"/>
+      <circle cx="50" cy="10" r="8.5" fill="#FFF" stroke="#D8CFC4" stroke-width="2"/>
+      <circle cx="63" cy="13" r="7.5" fill="#FFF" stroke="#D8CFC4" stroke-width="2"/>
+      <rect x="28" y="14" width="44" height="9" rx="4.5" fill="#FFF" stroke="#D8CFC4" stroke-width="2"/>
+      ${sdFace({cheek:"#F0A868", eyeY:45, mouthHtml:""})}
+      <ellipse cx="50" cy="58.5" rx="11" ry="7.5" fill="#F6DCBB"/>
+      <ellipse cx="50" cy="55.8" rx="4.2" ry="3.1" fill="#7A4A26"/>
+      <path d="M50 58.8 L50 61.2 M50 61.2 Q45.5 64.6 42.8 61.4 M50 61.2 Q54.5 64.6 57.2 61.4" stroke="#7A4A26" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
   }
   return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${inner}</svg>`;
 }
